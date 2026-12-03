@@ -1,0 +1,15 @@
+
+services:
+  mtproxy:
+    build: .
+    container_name: daki-mtproto-proxy
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    ports:
+      - "${PUBLIC_PORT:-443}:${PUBLIC_PORT:-443}/tcp"
+
+    volumes:
+      - ./data:/data
