@@ -23,7 +23,13 @@ else
 fi
 
 if ! printf '%s' "$SECRET" | grep -Eq '^[0-9a-fA-F]{32}$'; then
-    echo "ERROR: Invalid PROXY_SECRET" >&2
+    echo "ERROR: Invalid PROXY_SECRET: expected 32 hexadecimal characters" >&2
+    exit 1
+fi
+
+# Validate Telegram sponsored proxy tag
+if [ -n "${PROXY_TAG:-}" ] && ! printf '%s' "$PROXY_TAG" | grep -Eq '^[0-9a-fA-F]{32}$'; then
+    echo "ERROR: Invalid PROXY_TAG: expected 32 hexadecimal characters from @MTProxybot" >&2
     exit 1
 fi
 
@@ -47,13 +53,14 @@ set -- /usr/local/bin/mtproto-proxy \
     -H "$PUBLIC_PORT" \
     -S "$SECRET" \
     --aes-pwd "$DATA_DIR/proxy-secret" \
-    "$DATA_DIR/proxy-multi.conf" \
     -M "$WORKERS"
 
 # Add sponsored proxy tag when configured
 if [ -n "${PROXY_TAG:-}" ]; then
     set -- "$@" -P "$PROXY_TAG"
 fi
+
+set -- "$@" "$DATA_DIR/proxy-multi.conf"
 
 echo "Starting DAKI MTProto Proxy..."
 echo "Public TCP port: $PUBLIC_PORT"
